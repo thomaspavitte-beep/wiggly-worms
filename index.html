@@ -82,13 +82,15 @@
     text-decoration: underline;
   }
   .faded { opacity: 0; }
+  @media (max-width: 560px) {
+    #meta { display: none; }
+  }
 </style>
 </head>
 <body>
 <div id="hint" class="ui">press and hold to grow a worm, move to steer it</div>
 <div id="meta" class="ui"></div>
 <div id="toolbar" class="ui">
-  <div id="sing" class="pill">&#9834; hold to sing</div>
   <div id="auto" class="pill">&#10035; auto</div>
   <div id="tune" class="pill">&#9881; tune</div>
 </div>
@@ -122,10 +124,11 @@ const PERSONALITIES = {
     blinkGap: [1.4, 3.2],
     notice: 0.30,
     browTilt: 0.55, browH: 1.35,
-    voices: ["06_tiny_timid_A4.wav", "05_wobbly_wally_D4.wav",
-             "02_nervous_niblet_E4.wav", "07_hiccup_hank_C4.wav",
-             "11_alien_wiggler_Csharp4.wav"],
-    pitchDrift: 0.10, wonky: 0.12, loopSwoop: 0.15,
+    voices: ["Cartoon Cute Character Singing.mp3",
+             "Cartoon Cute Character Singing 2.mp3",
+             "Cute Character Singing 2.mp3",
+             "Cute Character Singing 3.mp3"],
+    pitchDrift: 0.06, wonky: 0.05, loopSwoop: 0.10,
   },
   lazy: {
     freq: 0.09, amp: 1.15, noiseAmp: 0.25,
@@ -136,10 +139,10 @@ const PERSONALITIES = {
     blinkGap: [4.5, 8.0],
     notice: 0.06,
     browTilt: 0.15, browH: 1.05,
-    voices: ["02_sleepy_mumble_G3.wav", "07_big_softie_F3.wav", "03_grumpy_grub_C3.wav",
-             "06_ghostly_goo_B3.wav", "09_sneaky_noodle_A3.wav",
-             "04_pirate_plank_D3.wav", "10_angry_sausage_E3.wav"],
-    pitchDrift: -0.06, wonky: 0.07, loopSwoop: 0.12,
+    voices: ["Cartoon Goofy Character Singing 1.mp3",
+             "Cartoon Goofy Character Singing Doopy Doo.mp3",
+             "Cartoon Character Singing Off Pitch.mp3"],
+    pitchDrift: -0.05, wonky: 0.04, loopSwoop: 0.08,
   },
   bold: {
     freq: 0.14, amp: 0.16, noiseAmp: 0.10,
@@ -150,10 +153,12 @@ const PERSONALITIES = {
     blinkGap: [3.0, 6.5],
     notice: 0.15,
     browTilt: -0.12, browH: 1.75,
-    voices: ["01_sunny_sprout_C5.wav", "04_diva_curl_E5.wav", "08_robo_worm_A3.wav",
-             "01_zoomy_zing_B4.wav", "03_opera_olive_G4.wav", "05_disco_doodle_Fsharp4.wav",
-             "08_jellybean_jester_E5.wav", "12_one_worm_choir_C4.wav"],
-    pitchDrift: 0.08, wonky: 0.09, loopSwoop: 0.22,
+    voices: ["Cartoon Girl Singing La La.mp3",
+             "Cartoon Happy Girl Singing La La La 1.mp3",
+             "Cartoon Happy Girl Singing La La La 2.mp3",
+             "Cartoon Character Singing Ring Around The Rosy.mp3",
+             "23170 cartoon red hood girl singing-full.mp3"],
+    pitchDrift: 0.06, wonky: 0.05, loopSwoop: 0.14,
   },
 };
 
@@ -229,58 +234,6 @@ function buildPanel() {
     buildPanel();
   });
   panel.appendChild(reset);
-}
-
-// --- accessories -----------------------------------------------------------
-// Hand-drawn SVGs from the ASSESSORIES folder. Mount types: "crown" sits on
-// top of the head (inherits every head tilt and bob), "eyes" centres between
-// the eyes with the procedural eyes alive behind it, "body" rides the spine.
-// w = width as a multiple of body thickness; overlap = how much of the asset
-// height tucks down over the crown so hats hug rather than hover.
-
-const ACC_DIR = "ASSESSORIES/";
-const ACC_FAMILIES = {
-  beanie:  { files: ["Beanie 1.svg", "Beanie 2.svg", "Beanie 3.svg"],
-             mount: "crown", w: 1.25, overlap: 0.32 },
-  party:   { files: ["party hat 1.svg", "party hat 2.svg", "party hat 3.svg"],
-             mount: "crown", w: 0.85, overlap: 0.12 },
-  flower:  { files: ["flower hat 1.svg", "flower hat 2.svg", "flower hat 3.svg"],
-             mount: "crown", w: 2.0, overlap: 0.26 },
-  hair:    { files: ["hair 1.svg", "hair 2.svg", "hair 3.svg", "hair 4.svg",
-                     "hair 5.svg", "hair 6.svg", "hair 7.svg", "hair 8.svg",
-                     "hair 9.svg"],
-             mount: "crown", w: 1.3, overlap: 0.42 },
-  glasses: { files: ["glasses 1.svg", "glasses 2.svg", "glasses 3.svg"],
-             mount: "eyes", w: 1.0 },
-  bow:     { files: ["bow tie 1.svg", "bow tie 2.svg", "bow tie 3.svg",
-                     "bow tie 4.svg", "bow tie 5.svg"],
-             mount: "body", w: 0.85, arcT: 1.6 },
-};
-const WARDROBE = {
-  nervous: ["hair", "party", "beanie"],
-  lazy:    ["beanie", "hair", "flower"],
-  bold:    ["party", "flower", "hair"],
-};
-
-const accImgs = {};
-for (const fam of Object.values(ACC_FAMILIES)) {
-  for (const f of fam.files) {
-    const img = new Image();
-    img.src = encodeURI(ACC_DIR + f);
-    accImgs[f] = img;
-  }
-}
-
-function accAspect(file) {
-  const img = accImgs[file];
-  if (!img || !img.complete || !img.naturalWidth) return 0;
-  return img.naturalHeight / img.naturalWidth;
-}
-
-function drawAccessoryImg(g, file, x, y, wPx, hPx) {
-  const img = accImgs[file];
-  if (!img || !img.complete || !img.naturalWidth) return;
-  g.drawingContext.drawImage(img, x, y, wPx, hPx);
 }
 
 // --- seeding ---------------------------------------------------------------
@@ -376,9 +329,12 @@ function segCross(a, b, c, d) {
 }
 
 // --- sound -----------------------------------------------------------------
-// Each worm hums its personality's voice while it grows: the middle of the
-// sample loops for as long as the pointer is held, and on release the loop
-// switches off so the tail plays out to its natural decay.
+// Each worm sings its personality's song while it grows: the whole recording
+// loops for as long as the pointer is held, then fades out gently on
+// release. Every worm pitches its song a little differently (seeded), so the
+// same recording becomes a different singer.
+
+const SOUND_DIR = "New Sounds/";
 
 let audioCtx = null, masterGain = null, silentMode = false;
 const soundBuffers = {};
@@ -389,7 +345,7 @@ function setupAudio() {
   } catch (e) { return; }
   masterGain = audioCtx.createGain();
   masterGain.gain.value = TUNE.volume;
-  // Gentle compressor so a full choir cannot clip.
+  // Gentle compressor so overlapping songs cannot clip.
   const comp = audioCtx.createDynamicsCompressor();
   comp.threshold.value = -18;
   comp.knee.value = 24;
@@ -399,7 +355,7 @@ function setupAudio() {
   const files = new Set();
   for (const p of Object.values(PERSONALITIES)) p.voices.forEach(f => files.add(f));
   for (const f of files) {
-    fetch("wav/" + f)
+    fetch(encodeURI(SOUND_DIR + f))
       .then(r => r.arrayBuffer())
       .then(b => audioCtx.decodeAudioData(b))
       .then(buf => { soundBuffers[f] = buf; })
@@ -414,13 +370,12 @@ function startVoice(w) {
   if (!buf) return;
   const src = audioCtx.createBufferSource();
   src.buffer = buf;
-  src.loop = true;
-  src.loopStart = buf.duration * 0.30;
-  src.loopEnd = buf.duration * 0.72;
+  src.loop = true;   // the song repeats verse after verse while held
+  src.playbackRate.value = w.songRate;
   const g = audioCtx.createGain();
   const t0 = audioCtx.currentTime;
   g.gain.setValueAtTime(0.0001, t0);
-  g.gain.linearRampToValueAtTime(1, t0 + 0.09);
+  g.gain.linearRampToValueAtTime(1, t0 + 0.12);
   src.connect(g);
   g.connect(masterGain);
   src.onended = () => { g.disconnect(); };
@@ -430,111 +385,51 @@ function startVoice(w) {
 
 function releaseVoice(w) {
   if (!w.voice) return;
-  w.voice.src.loop = false;   // let the sample finish its natural tail
+  const { src, g } = w.voice;
   w.voice = null;
+  const t0 = audioCtx.currentTime;
+  g.gain.cancelScheduledValues(t0);
+  g.gain.setValueAtTime(g.gain.value, t0);
+  g.gain.linearRampToValueAtTime(0.0001, t0 + 0.9);   // gentle bow out
+  src.stop(t0 + 0.95);
 }
 
-// --- choir -----------------------------------------------------------------
-// Hold space (or the note button) and every settled worm sings its voice at
-// once, each retuned to its nearest note in a C pentatonic chord so any
-// combination lands consonant. Release and the voices trail off naturally.
+// --- hover solo ------------------------------------------------------------
+// Rest the cursor on a worm and it performs its song once through. It only
+// gives an encore after the cursor leaves and comes back.
 
-let choirHeld = false;
-
-function midiFromFile(f) {
-  const m = f.match(/_([A-G])(sharp)?(\d)\.wav$/i);
-  if (!m) return 60;
-  const base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1].toUpperCase()];
-  return (parseInt(m[3], 10) + 1) * 12 + base + (m[2] ? 1 : 0);
-}
-
-function choirRateForFile(f) {
-  const nat = midiFromFile(f);
-  let bestD = 1e9;
-  for (let oct = 2; oct <= 6; oct++) {
-    for (const deg of [0, 2, 4, 7, 9]) {          // C major pentatonic
-      const diff = (oct + 1) * 12 + deg - nat;
-      if (Math.abs(diff) < Math.abs(bestD)) bestD = diff;
-    }
-  }
-  return Math.pow(2, bestD / 12);
-}
-
-function startChoirVoice(w) {
-  if (!audioCtx || silentMode || w.choir) return;
-  const buf = soundBuffers[w.voiceFile];
-  if (!buf) return;
-  const src = audioCtx.createBufferSource();
-  src.buffer = buf;
-  src.loop = true;
-  src.loopStart = buf.duration * 0.30;
-  src.loopEnd = buf.duration * 0.72;
-  src.playbackRate.value = w.choirRate;
-  const g = audioCtx.createGain();
-  const vol = 0.9 / Math.sqrt(Math.max(1, worms.length));
-  const t0 = audioCtx.currentTime + w.rng() * 0.35;   // singers breathe in
-  g.gain.setValueAtTime(0.0001, t0);
-  g.gain.linearRampToValueAtTime(vol, t0 + 0.25);
-  src.connect(g);
-  g.connect(masterGain);
-  src.onended = () => { g.disconnect(); };
-  src.start(t0);
-  w.choir = { src, g };
-}
-
-function releaseChoirVoice(w) {
-  if (!w.choir) return;
-  w.choir.src.loop = false;
-  w.choir = null;
-}
-
-// Hover solo: while the cursor rests on a worm it sings its choir note,
-// sustained with the same loop trick as everything else, and released to its
-// natural tail when the cursor leaves.
 function startSolo(w) {
-  if (!audioCtx || silentMode || w.solo || w.choir || choirHeld) return;
+  if (!audioCtx || silentMode || w.solo) return;
   if (TUNE.chirp < 0.01 || audioCtx.state !== "running") return;
   const buf = soundBuffers[w.voiceFile];
   if (!buf) return;
   const src = audioCtx.createBufferSource();
   src.buffer = buf;
-  src.loop = true;
-  src.loopStart = buf.duration * 0.30;
-  src.loopEnd = buf.duration * 0.72;
-  src.playbackRate.value = w.choirRate;
+  src.playbackRate.value = w.songRate;
   const g = audioCtx.createGain();
   const t0 = audioCtx.currentTime;
   g.gain.setValueAtTime(0.0001, t0);
   g.gain.linearRampToValueAtTime(TUNE.chirp, t0 + 0.12);
   src.connect(g);
   g.connect(masterGain);
-  src.onended = () => { g.disconnect(); };
-  src.start(t0);
-  w.solo = { src, g };
+  const mine = { src, g };
+  src.onended = () => {
+    g.disconnect();
+    if (w.solo === mine) w.solo = null;   // song finished on its own
+  };
+  src.start();
+  w.solo = mine;
 }
 
 function releaseSolo(w) {
   if (!w.solo) return;
-  w.solo.src.loop = false;
+  const { src, g } = w.solo;
   w.solo = null;
-}
-
-function startChoir() {
-  if (choirHeld) return;
-  choirHeld = true;
-  if (audioCtx && audioCtx.state !== "running") audioCtx.resume();
-  for (const w of worms) {
-    releaseSolo(w);   // a hover solo hands over to the choir
-    startChoirVoice(w);
-  }
-  document.getElementById("sing").classList.add("on");
-}
-
-function endChoir() {
-  if (!choirHeld) return;
-  choirHeld = false;
-  for (const w of worms) releaseChoirVoice(w);
-  document.getElementById("sing").classList.remove("on");
+  const t0 = audioCtx.currentTime;
+  g.gain.cancelScheduledValues(t0);
+  g.gain.setValueAtTime(g.gain.value, t0);
+  g.gain.linearRampToValueAtTime(0.0001, t0 + 0.35);
+  src.stop(t0 + 0.4);
 }
 
 // Pitch is geometry: a slow personality drift with length, the wiggle term
@@ -548,7 +443,7 @@ function voiceRateFor(w) {
     const pr = Math.min(1, w.loopK / p.loopSteps);
     rate += p.loopSwoop * Math.sin(Math.PI * pr);
   }
-  return rate;
+  return w.songRate * rate;
 }
 
 // --- worm ------------------------------------------------------------------
@@ -597,28 +492,9 @@ function beginWorm(x) {
   w.nextLoopAt = (p.loopFirst[0] + rng() * (p.loopFirst[1] - p.loopFirst[0])) / TUNE.loops;
   w.markPhase = rng();
   w.markCol = lerpColor(w.bodyCol, color(255), 0.22);   // subtle body tint
-
-  // Wardrobe: seeded, personality-flavoured, with bare worms staying common
-  // enough that accessories feel special.
-  w.acc = { crown: null, eyes: null, body: null };
-  if (rng() < 0.55) {
-    const fams = WARDROBE[persName];
-    const famKey = fams[Math.floor(rng() * fams.length)];
-    const fam = ACC_FAMILIES[famKey];
-    w.acc.crown = { fam, file: fam.files[Math.floor(rng() * fam.files.length)] };
-  }
-  if (rng() < 0.20) {
-    const fam = ACC_FAMILIES.glasses;
-    w.acc.eyes = { fam, file: fam.files[Math.floor(rng() * fam.files.length)] };
-  }
-  if (rng() < 0.20) {
-    const fam = ACC_FAMILIES.bow;
-    w.acc.body = { fam, file: fam.files[Math.floor(rng() * fam.files.length)] };
-  }
   w.voiceFile = p.voices[Math.floor(rng() * p.voices.length)];
   w.voice = null;
-  w.choir = null;
-  w.choirRate = choirRateForFile(w.voiceFile);
+  w.songRate = 0.93 + rng() * 0.15;   // every singer gets their own key
   w.singAmt = 0;
   w.gazeAmt = 0;
   w.gazeX = 0;
@@ -733,7 +609,6 @@ function finishWorm(w) {
   w.state = "idle";
   w.settleAt = millis() / 1000;
   w.nextBlink = w.settleAt + 1.5 + w.rng() * 3;
-  if (choirHeld) startChoirVoice(w);   // late arrivals join the choir
 
   // Precompute per-point unit perpendiculars for the idle sway.
   const n = w.pts.length;
@@ -754,7 +629,8 @@ function finishWorm(w) {
 // shadows itself. Self-crossing depth stays with the baked occlusion colours.
 
 let wormLayer = null;
-let renderBuf = [];
+let renderBuf = [];        // preallocated, mutated in place: no per-frame GC
+let noiseScratch = [];
 
 function drawShadow(g, w, P, a, b) {
   if (TUNE.shadowA < 0.01) return;
@@ -771,7 +647,8 @@ function drawShadow(g, w, P, a, b) {
   g.strokeCap(ROUND);
   g.strokeJoin(ROUND);
   g.beginShape();
-  for (let i = a; i <= b; i++) g.vertex(P[i].x + dx, P[i].y + dy);
+  for (let i = a; i < b; i += 2) g.vertex(P[i].x + dx, P[i].y + dy);
+  g.vertex(P[b].x + dx, P[b].y + dy);
   g.endShape();
   ctx.restore();
 }
@@ -779,19 +656,30 @@ function drawShadow(g, w, P, a, b) {
 function renderPoints(w, tSec) {
   if (w.state === "growing" || !w.perp) return w.pts;
   const n = w.pts.length;
-  if (renderBuf.length < n) renderBuf = new Array(n);
+  while (renderBuf.length < n) renderBuf.push({ x: 0, y: 0 });
   const amp = (2 + w.t * 0.05) * w.p.swayAmpF * TUNE.sway * (1 + w.singAmt * 0.9);
   const sp = w.p.swaySpeed * (1 + w.singAmt * 0.5);
+  const phase = tSec * sp + w.phase0;
+  const nt = tSec * 0.15;
+
+  // Perlin noise is smooth at this scale, so sample it coarsely and lerp:
+  // identical look, a quarter of the noise() calls.
+  const NSTEP = 4;
+  const nCoarse = ((n / NSTEP) | 0) + 2;
+  for (let j = 0; j < nCoarse; j++) {
+    noiseScratch[j] = noise(w.ns, j * NSTEP * 0.02, nt) - 0.5;
+  }
+
   for (let i = 0; i < n; i++) {
     const k = i / n;
-    const ramp = Math.pow(k, 1.4);
-    const off =
-      Math.sin(i * 0.045 + tSec * sp + w.phase0) * amp * ramp +
-      (noise(w.ns, i * 0.02, tSec * 0.15) - 0.5) * amp * 0.8 * ramp;
-    renderBuf[i] = {
-      x: w.pts[i].x + w.perp[i].x * off,
-      y: w.pts[i].y + w.perp[i].y * off,
-    };
+    const ramp = k * Math.sqrt(k);
+    const j = (i / NSTEP) | 0;
+    const f = (i - j * NSTEP) / NSTEP;
+    const nz = noiseScratch[j] + (noiseScratch[j + 1] - noiseScratch[j]) * f;
+    const off = Math.sin(i * 0.045 + phase) * amp * ramp + nz * amp * 0.8 * ramp;
+    const rp = renderBuf[i];
+    rp.x = w.pts[i].x + w.perp[i].x * off;
+    rp.y = w.pts[i].y + w.perp[i].y * off;
   }
   return renderBuf;
 }
@@ -806,7 +694,8 @@ function drawBodySeg(g, w, P, a, b, weight) {
   g.noFill();
   g.stroke(w.bodyCol);
   g.beginShape();
-  for (let i = a; i <= b; i++) g.vertex(P[i].x, P[i].y);
+  for (let i = a; i < b; i += 2) g.vertex(P[i].x, P[i].y);
+  g.vertex(P[b].x, P[b].y);
   g.endShape();
 }
 
@@ -829,29 +718,6 @@ function drawRings(g, w, P, a, b) {
     const px = -dy / L, py = dx / L;
     g.line(P[i].x - px * half, P[i].y - py * half, P[i].x + px * half, P[i].y + py * half);
   }
-}
-
-// Bow ties and other spine accessories ride a point a fixed arc back from
-// the head, rotated to the local body direction.
-function drawBodyAcc(g, w, P) {
-  const acc = w.acc.body;
-  if (!acc) return;
-  const n = w.pts.length;
-  const i = n - 1 - Math.round((w.t * acc.fam.arcT) / SUB);
-  if (i < 4) return;
-  const pa = P[Math.max(0, i - 2)], pb = P[Math.min(n - 1, i + 2)];
-  let fx = pb.x - pa.x, fy = pb.y - pa.y;
-  const L = Math.hypot(fx, fy) || 1;
-  fx /= L; fy /= L;
-  const wPx = w.t * acc.fam.w;
-  const asp = accAspect(acc.file);
-  if (!asp) return;
-  const hPx = wPx * asp;
-  g.push();
-  g.translate(P[i].x, P[i].y);
-  g.rotate(Math.atan2(fx, -fy));
-  drawAccessoryImg(g, acc.file, -wPx / 2, -hPx / 2, wPx, hPx);
-  g.pop();
 }
 
 // One worm, painter's order along its own length. Worms without a self
@@ -880,7 +746,6 @@ function drawWorm(g, w, P, tSec) {
       drawRings(g, w, P, a, b);
     }
   }
-  drawBodyAcc(g, w, P);
 }
 
 function drawFace(g, w, P, tSec) {
@@ -962,15 +827,6 @@ function drawFace(g, w, P, tSec) {
     g.ellipse(s * ex + px, ey + py * open, r, r * open);
   }
 
-  // Glasses sit between the eyes with the live eyes showing through the
-  // empty lens interiors, so blinks and gaze survive.
-  if (w.acc.eyes) {
-    const fam = w.acc.eyes.fam;
-    const gw = t * fam.w;
-    const asp = accAspect(w.acc.eyes.file);
-    if (asp) drawAccessoryImg(g, w.acc.eyes.file, -gw / 2, ey - (gw * asp) / 2, gw, gw * asp);
-  }
-
   // Brows: personality-angled, lifting with excitement (loops, singing,
   // noticing the cursor).
   let lift = sing * 0.6 + (w.gazeAmt || 0) * 0.3;
@@ -989,37 +845,28 @@ function drawFace(g, w, P, tSec) {
   }
   g.noStroke();
 
-  // Mouth: crossfade the growing "oo" into the settled personality mouth.
+  // Mouth: a straight cut between shapes — no crossfade. Singing wins past
+  // the halfway mark; otherwise the growing "oo" blends into the settled
+  // personality mouth on arrival.
   const my = t * 0.46;
   const dc = w.darkCol;
-  if (u < 1) {
-    g.fill(red(dc), green(dc), blue(dc), (1 - u) * 255);
-    g.ellipse(0, my, t * 0.30, t * 0.34);
-  }
-  if (u > 0) {
-    g.fill(red(dc), green(dc), blue(dc), u * (1 - sing) * 255);
-    if (p.mouthO) {
-      g.ellipse(0, my, t * p.mouthW, t * p.mouthH);
-    } else {
-      g.arc(0, my - t * p.mouthH * 0.4, t * p.mouthW, t * p.mouthH * 2, 0, Math.PI, CHORD);
-    }
-  }
-  if (sing > 0.01) {
+  if (sing > 0.5) {
     // Singing mouth: an open "oo" that gently pulses with the phrase.
-    g.fill(red(dc), green(dc), blue(dc), sing * 255);
+    g.fill(dc);
     const pulse = 1 + 0.12 * Math.sin(tSec * 3 + w.phase0);
     g.ellipse(0, my, t * 0.32, t * 0.36 * pulse);
-  }
-
-  // Crown accessory last, so hats and hair sit over the head edge.
-  if (w.acc.crown) {
-    const fam = w.acc.crown.fam;
-    const cw = t * fam.w;
-    const asp = accAspect(w.acc.crown.file);
-    if (asp) {
-      const ch = cw * asp;
-      const bottomY = -w.t * 0.5 + fam.overlap * ch;
-      drawAccessoryImg(g, w.acc.crown.file, -cw / 2, bottomY - ch, cw, ch);
+  } else {
+    if (u < 1) {
+      g.fill(red(dc), green(dc), blue(dc), (1 - u) * 255);
+      g.ellipse(0, my, t * 0.30, t * 0.34);
+    }
+    if (u > 0) {
+      g.fill(red(dc), green(dc), blue(dc), u * 255);
+      if (p.mouthO) {
+        g.ellipse(0, my, t * p.mouthW, t * p.mouthH);
+      } else {
+        g.arc(0, my - t * p.mouthH * 0.4, t * p.mouthW, t * p.mouthH * 2, 0, Math.PI, CHORD);
+      }
     }
   }
   g.pop();
@@ -1028,19 +875,18 @@ function drawFace(g, w, P, tSec) {
 // --- p5 lifecycle ----------------------------------------------------------
 
 function setup() {
+  // Cap density: 3x phone screens pay 2.25x the pixels for no visible gain
+  // on soft shapes like these.
+  pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
   createCanvas(windowWidth, windowHeight);
   wormLayer = createGraphics(windowWidth, windowHeight);
+  wormLayer.pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
   noiseSeed(SEED);
   setupAudio();
   buildPanel();
   document.getElementById("meta").textContent =
-    "seed " + SEED + " · space to sing · A auto · C clear · N new seed";
+    "seed " + SEED + " · A auto · C clear · N new seed";
 
-  const singBtn = document.getElementById("sing");
-  singBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); startChoir(); });
-  for (const ev of ["pointerup", "pointercancel", "pointerleave"]) {
-    singBtn.addEventListener(ev, () => endChoir());
-  }
   document.getElementById("auto").addEventListener("pointerdown", e => {
     e.preventDefault(); e.stopPropagation();
     toggleAuto();
@@ -1083,6 +929,7 @@ function draw() {
 
   if (activeWorm) {
     if (!autoHolding) activeWorm.target = { x: mouseX, y: mouseY };
+    activeWorm.singAmt += ((activeWorm.voice ? 1 : 0) - activeWorm.singAmt) * 0.12;
     if (activeWorm.voice) {
       activeWorm.voice.src.playbackRate.value = voiceRateFor(activeWorm);
     }
@@ -1095,14 +942,15 @@ function draw() {
     }
   }
 
+  if (!worms.length && !activeWorm) return;   // empty scene: sky only
+
   wormLayer.clear();
   for (const w of worms) {
-    const voice = w.choir || w.solo;
-    w.singAmt += ((voice ? 1 : 0) - w.singAmt) * 0.12;
-    if (voice) {
-      // A slow shimmer rides each singer's sway so the note breathes.
-      voice.src.playbackRate.value =
-        w.choirRate + Math.sin(tSec * 1.8 + w.phase0) * 0.006;
+    w.singAmt += ((w.solo ? 1 : 0) - w.singAmt) * 0.12;
+    if (w.solo) {
+      // A slow shimmer rides the singer's sway so the song breathes.
+      w.solo.src.playbackRate.value =
+        w.songRate * (1 + Math.sin(tSec * 1.8 + w.phase0) * 0.006);
     }
     const P = renderPoints(w, tSec);
 
@@ -1162,11 +1010,7 @@ function endGrow() {
   releaseVoice(activeWorm);
   worms.push(activeWorm);
   finishWorm(activeWorm);
-  if (worms.length > 36) {
-    const old = worms.shift();
-    releaseChoirVoice(old);
-    releaseSolo(old);
-  }
+  if (worms.length > 36) releaseSolo(worms.shift());
   activeWorm = null;
 }
 
@@ -1179,17 +1023,9 @@ function touchStarted(e) { if (!onCanvas(e)) return; startGrow(mouseX); return f
 function touchMoved(e) { if (!onCanvas(e)) return; return false; }
 function touchEnded() { endGrow(); return false; }
 
-function keyPressed() {
-  if (key === " ") { startChoir(); return false; }
-}
-function keyReleased() {
-  if (key === " ") { endChoir(); return false; }
-}
-
 function keyTyped() {
   if (key === "a" || key === "A") toggleAuto();
   if (key === "c" || key === "C") {
-    endChoir();
     for (const w of worms) releaseSolo(w);
     worms = [];
   }
@@ -1216,12 +1052,8 @@ window.__state = function () {
     audio: audioCtx
       ? { state: audioCtx.state, buffers: Object.keys(soundBuffers).length }
       : null,
-    choir: {
-      held: choirHeld,
-      singing: worms.filter(w => w.choir).length,
-      rates: worms.map(w => +w.choirRate.toFixed(3)),
-    },
     solos: worms.filter(w => w.solo).length,
+    growVoice: !!(activeWorm && activeWorm.voice),
     gaze: worms.map(w => +w.gazeAmt.toFixed(2)),
     auto: autoOn,
     tune: { ...TUNE },

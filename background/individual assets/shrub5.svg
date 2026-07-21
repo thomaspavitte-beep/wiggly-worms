@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110.31 141.05">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #90b43f;
+      }
+    </style>
+  </defs>
+  <g id="Layer_1-2" data-name="Layer 1">
+    <path id="shrub" class="cls-1" d="M28.09,141.05S-2.39,65.88.15,52.17s19.3-11.17,27.93,14.73,14.73,42.16,14.73,42.16c0,0-3.56-96,11.68-108.19s16.25,108.19,16.25,108.19c0,0,5.08-48.26,28.95-62.48s0,52.31,0,52.31l-8.63,38.6-62.98,3.56Z"/>
+  </g>
+</svg>

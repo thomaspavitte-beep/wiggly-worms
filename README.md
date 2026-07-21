@@ -6,10 +6,10 @@ A playful interactive toy where you grow little worm creatures up from the botto
 
 ## How to play
 
-- **Press and hold** anywhere to grow a worm. Length follows how long you hold.
+- **Press and hold** anywhere to grow a worm. Length follows how long you hold,
+  and the worm sings its song the whole time.
 - **Move while holding** to steer the worm as it climbs.
-- **Hover** over a resting worm and it sings its note for as long as you stay.
-- **Hold space** (or the ♪ button) and the whole scene sings together as a choir.
+- **Hover** over a resting worm and it performs its song once through.
 - **✳ auto** grows worms on its own, hands free.
 - **⚙ tune** opens sliders for thickness, wiggle, loopiness, shadow, sound and more. Settings are saved in your browser.
 - **C** clears the scene, **N** rolls a new seed.
@@ -32,7 +32,8 @@ wiggle, its growth, its weight, its face and its voice:
   paints over the earlier one, and a soft occlusion gradient gives the loops depth.
 - Worm-on-worm depth is a real drop shadow that only ever falls on other worms,
   never on the background.
-- Voices are pitched samples retuned into a shared pentatonic chord, so any
-  combination of worms sounds consonant.
+- Every worm sings a little cartoon song, pitched slightly differently per
+  worm and bending with the body: pitch wavers with the wiggle and swoops
+  through loops.
 
 Part of an ongoing "four shapes" drawing practice. This one is the line.
